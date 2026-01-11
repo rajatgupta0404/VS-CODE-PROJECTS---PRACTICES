@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ShopEasy • Product</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="index.html">ShopEasy</a>
+    <nav class="actions">
+      <a href="index.html">Home</a>
+      <a href="checkout.html">Checkout</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <article id="productDetail" class="product-detail">
+      <!-- Filled by JS: image, title, price, description -->
+    </article>
+
+    <section class="related">
+      <h2>Related products</h2>
+      <div id="relatedGrid" class="grid"></div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="cart.js"></script>
+  <script>
+    // Simple product routing via query ?id=123
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    const product = PRODUCTS.find(p => String(p.id) === id) || PRODUCTS[0];
+
+    const el = document.getElementById('productDetail');
+    el.innerHTML = `
+      <div class="media"><img src="${product.image}" alt="${product.title}"></div>
+      <div class="info">
+        <h1>${product.title}</h1>
+        <p class="price">₹${product.price}</p>
+        <p class="desc">${product.description}</p>
+        <label class="qty">
+          Quantity
+          <input type="number" id="qty" min="1" value="1" inputmode="numeric">
+        </label>
+        <button class="btn primary" id="add">Add to cart</button>
+      </div>
+    `;
+    document.getElementById('add').onclick = () => {
+      const qty = Number(document.getElementById('qty').value) || 1;
+      Cart.add(product.id, qty);
+      alert('Added to cart');
+    };
+
+    // Render simple related (same category)
+    const rel = PRODUCTS.filter(p => p.category === product.category && p.id !== product.id).slice(0,4);
+    document.getElementById('relatedGrid').innerHTML = rel.map(p => `
+      <article class="card">
+        <img src="${p.image}" alt="${p.title}">
+        <div class="card-body">
+          <h3>${p.title}</h3>
+          <p class="price">₹${p.price}</p>
+          <a class="btn" href="product.html?id=${p.id}">View</a>
+        </div>
+      </article>
+    `).join('');
+  </script>
+</body>
+</html>

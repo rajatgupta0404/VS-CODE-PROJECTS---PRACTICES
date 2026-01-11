@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ShopEasy • Checkout</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="index.html">ShopEasy</a>
+    <nav class="actions">
+      <a href="index.html">Home</a>
+    </nav>
+  </header>
+
+  <main class="container checkout">
+    <section class="form">
+      <h1>Delivery details</h1>
+      <form id="checkoutForm">
+        <label>Full name
+          <input required name="name" autocomplete="name">
+        </label>
+        <label>Phone
+          <input required name="phone" inputmode="tel" autocomplete="tel">
+        </label>
+        <label>Address
+          <textarea required name="address" rows="3"></textarea>
+        </label>
+        <label>City
+          <input required name="city">
+        </label>
+        <label>Pincode
+          <input required name="zip" inputmode="numeric">
+        </label>
+        <button class="btn primary" type="submit">Place order</button>
+      </form>
+      <p id="orderStatus" class="muted"></p>
+    </section>
+
+    <aside class="summary">
+      <h2>Order summary</h2>
+      <div id="summaryItems"></div>
+      <div class="totals">
+        <span>Subtotal</span><strong id="summarySubtotal">₹0</strong>
+      </div>
+    </aside>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="cart.js"></script>
+  <script>
+    const items = Cart.list().map(({id, qty}) => {
+      const p = PRODUCTS.find(x => x.id === id);
+      return {...p, qty};
+    });
+    document.getElementById('summaryItems').innerHTML = items.map(i => `
+      <div class="line">
+        <span>${i.title} × ${i.qty}</span>
+        <span>₹${(i.price * i.qty).toFixed(2)}</span>
+      </div>
+    `).join('') || '<p class="muted">Your cart is empty.</p>';
+
+    const subtotal = items.reduce((s,i)=>s+i.price*i.qty,0);
+    document.getElementById('summarySubtotal').textContent = '₹' + subtotal.toFixed(2);
+
+    document.getElementById('checkoutForm').onsubmit = (e) => {
+      e.preventDefault();
+      if (!items.length) return alert('Your cart is empty.');
+      Cart.clear();
+      document.getElementById('orderStatus').textContent = 'Order placed! You will receive a confirmation shortly.';
+    };
+  </script>
+</body>
+</html>
